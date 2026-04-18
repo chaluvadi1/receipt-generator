@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt Generator</title>
+  <style>
+    :root {
+      --color-background-primary: #111827;
+      --color-background-secondary: #1f2937;
+      --color-text-primary: #f9fafb;
+      --color-text-secondary: #9ca3af;
+      --color-border-primary: #374151;
+      --color-border-secondary: #4b5563;
+      --color-border-tertiary: #374151;
+      --border-radius-md: 6px;
+      --border-radius-lg: 12px;
+      --color-background-danger: #7f1d1d;
+      --color-text-danger: #f87171;
+      --color-text-info: #60a5fa;
+    }
+    body {
+      background-color: var(--color-background-primary);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      margin: 0;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  .app{font-family:'DM Sans',sans-serif;max-width:900px;margin:0 auto;padding:1.5rem 1rem}
+  .app-header{margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .app-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--color-text-primary);font-weight:400}
+  .app-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+    @media(max-width:680px){
+      .layout{grid-template-columns:1fr}
+      .field-row{grid-template-columns:1fr}
+    }
+  .panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+  .panel-title{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:1rem}
+  .field{margin-bottom:0.875rem}
+  .field label{display:block;font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);outline:none;transition:border-color 0.15s}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--color-border-primary)}
+  .field textarea{resize:vertical;min-height:64px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .items-header{display:grid;grid-template-columns:1fr 70px 80px 28px;gap:8px;font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;padding:0 2px;min-width:400px}
+    .item-row{display:grid;grid-template-columns:1fr 70px 80px 28px;gap:8px;margin-bottom:6px;align-items:center;min-width:400px}
+  .item-row input{padding:6px 8px;font-size:13px}
+  .item-total{font-size:13px;color:var(--color-text-secondary);padding:6px 4px;text-align:right}
+  .add-item-btn{font-size:12px;color:var(--color-text-info);cursor:pointer;background:none;border:none;padding:4px 0;font-family:'DM Sans',sans-serif;font-weight:500}
+  .add-item-btn:hover{opacity:0.7}
+  .del-btn{width:24px;height:24px;border-radius:50%;background:none;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;line-height:1}
+  .del-btn:hover{background:var(--color-background-danger);color:var(--color-text-danger)}
+  .totals-row{display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-secondary);padding:3px 0}
+  .totals-grand{display:flex;justify-content:space-between;font-size:16px;font-weight:600;color:var(--color-text-primary);padding:10px 0 0;border-top:0.5px solid var(--color-border-tertiary);margin-top:8px}
+  .mode-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .pill{padding:5px 12px;border-radius:999px;border:0.5px solid var(--color-border-secondary);font-size:12px;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all 0.15s;font-family:'DM Sans',sans-serif}
+  .pill.active{background:#185FA5;border-color:#185FA5;color:#fff}
+  .gen-btn{width:100%;padding:11px;background:#185FA5;color:#fff;border:none;border-radius:var(--border-radius-md);font-family:'DM Serif Display',serif;font-size:16px;font-weight:400;cursor:pointer;margin-top:0.5rem;letter-spacing:.02em;transition:opacity 0.15s}
+  .gen-btn:hover{opacity:0.88}
+  .receipt-wrap{display:none}
+  .receipt-wrap.show{display:block}
+  #receipt-out{background:#fff;color:#1a1a1a;padding:2.5rem;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);font-family:'DM Sans',sans-serif;min-height:400px}
+  .r-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem}
+  .r-biz-name{font-family:'DM Serif Display',serif;font-size:26px;color:#111;letter-spacing:-.01em}
+  .r-biz-sub{font-size:12px;color:#888;margin-top:2px}
+  .r-badge{background:#f0f7ff;border:0.5px solid #b5d4f4;border-radius:var(--border-radius-md);padding:8px 14px;text-align:right}
+  .r-badge-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#185FA5;font-weight:500}
+  .r-receipt-no{font-size:18px;font-weight:600;color:#111;margin-top:2px}
+  .r-divider{border:none;border-top:0.5px solid #e5e5e5;margin:1rem 0}
+  .r-section{margin-bottom:1.25rem}
+  .r-section-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#999;font-weight:500;margin-bottom:6px}
+  .r-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .r-info-item .lbl{font-size:11px;color:#999}
+  .r-info-item .val{font-size:13px;color:#222;font-weight:500;margin-top:1px}
+  .r-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  .r-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#999;font-weight:500;padding:0 0 6px;border-bottom:0.5px solid #e5e5e5}
+  .r-table th:last-child,.r-table td:last-child{text-align:right}
+  .r-table td{padding:7px 0;border-bottom:0.5px solid #f0f0f0;color:#333}
+  .r-totals{margin-top:10px}
+  .r-total-row{display:flex;justify-content:space-between;font-size:13px;color:#666;padding:3px 0}
+  .r-grand{display:flex;justify-content:space-between;font-size:17px;font-weight:600;color:#111;border-top:1px solid #222;padding-top:10px;margin-top:6px}
+  .r-mode-chip{display:inline-flex;align-items:center;gap:5px;background:#f0f7ff;border:0.5px solid #b5d4f4;border-radius:999px;padding:4px 10px;font-size:12px;color:#185FA5;font-weight:500}
+  .r-footer{margin-top:2rem;padding-top:1rem;border-top:0.5px solid #e5e5e5;font-size:11px;color:#aaa;text-align:center}
+  .pdf-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:none;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;color:var(--color-text-primary);margin-top:0.75rem;transition:background 0.15s}
+  .pdf-btn:hover{background:var(--color-background-secondary)}
+  .pdf-icon{width:16px;height:16px}
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Receipt Generator — fill in business and payment details to generate and download a PDF receipt</h2>
+
+<div class="app">
+  <div class="app-header">
+    <div class="app-title">Receipt Generator</div>
+    <div class="app-sub">Fill in the details and generate a printable PDF receipt</div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="panel-title">Business Details</div>
+        <div class="field"><label>Business Name</label><input id="biz-name" placeholder="e.g. Sunrise Consulting" /></div>
+        <div class="field"><label>Business Location / Address</label><input id="biz-loc" placeholder="e.g. 12 MG Road, Hyderabad" /></div>
+        <div class="field-row">
+          <div class="field"><label>Date</label><input id="date" type="date" /></div>
+          <div class="field"><label>Receipt No.</label><input id="rec-no" placeholder="e.g. REC-001" /></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Payment Details</div>
+        <div class="field"><label>Payment Made By</label><input id="payer" placeholder="Full name or company" /></div>
+        <div class="field"><label>Received By / To</label><input id="payee" placeholder="Individual or business name" /></div>
+        <div class="field"><label>Purpose of Payment</label><textarea id="purpose" placeholder="(Month) (Year) (Business) Payment"></textarea></div>
+        <div class="field">
+          <label>Mode of Payment</label>
+          <div class="mode-pills" id="mode-pills">
+            <button class="pill active" data-mode="Cash">Cash</button>
+            <button class="pill" data-mode="UPI">UPI</button>
+            <button class="pill" data-mode="Bank Transfer">Bank Transfer</button>
+            <button class="pill" data-mode="Credit Card">Credit Card</button>
+            <button class="pill" data-mode="Cheque">Cheque</button>
+            <button class="pill" data-mode="Online">Online</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="panel-title">Items / Services</div>
+        <div style="overflow-x: auto; padding-bottom: 10px;">
+        <div class="items-header">
+          <span>Description</span><span>Qty</span><span>Unit Price</span><span></span>
+        </div>
+        <div id="items-list"></div>
+          </div>
+        <button class="add-item-btn" onclick="addItem()">+ Add item</button>
+
+        <div style="margin-top:1rem" id="totals-block">
+          <div class="totals-row"><span>Subtotal</span><span id="sub-out">₹ 0.00</span></div>
+          <div class="totals-row">
+            <span>Tax (%)</span>
+            <input type="number" id="tax-rate" value="0" min="0" max="100" style="width:48px;padding:2px 6px;font-size:12px;text-align:right;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-secondary);color:var(--color-text-primary)" />
+          </div>
+          <div class="totals-row"><span>Tax Amount</span><span id="tax-out">₹ 0.00</span></div>
+          <div class="totals-grand"><span>Total</span><span id="grand-out">₹ 0.00</span></div>
+      </div>
+        </div>
+
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="panel-title">Extras (optional)</div>
+        <div class="field-row">
+          <div class="field"><label>Currency Symbol</label><input id="currency" value="₹" style="width:60px" /></div>
+          <div class="field"><label>Tagline / Thank-you</label><input id="tagline" placeholder="Thank you for your business!" /></div>
+      </div>
+        <div class="field"><label>Notes / Terms</label><textarea id="notes" placeholder="Payment due on receipt. All amounts are final." style="min-height:50px"></textarea></div>
+    </div>
+
+      <button class="gen-btn" onclick="generateReceipt()">Generate Receipt →</button>
+  </div>
+  </div>
+
+  <div class="receipt-wrap" id="receipt-wrap" style="margin-top:1.5rem">
+    <div id="receipt-out"></div>
+    <button class="pdf-btn" onclick="downloadPDF()">
+      <svg class="pdf-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 2a1 1 0 0 1 1-1h5.5L13 5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2z" stroke="currentColor" stroke-width="1"/><path d="M8.5 1v4H13" stroke="currentColor" stroke-width="1"/><path d="M5 9h6M5 11.5h4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+      Download as PDF
+    </button>
+</div>
+    </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+let items=[{desc:'',qty:1,price:0}];
+let selectedMode='Cash';
+const cur=()=>document.getElementById('currency').value||'₹';
+
+function fmt(n){return cur()+' '+Number(n).toFixed(2);}
+
+function renderItems(){
+  const list=document.getElementById('items-list');
+  list.innerHTML='';
+  items.forEach((it,i)=>{
+    const row=document.createElement('div');
+    row.className='item-row';
+    row.innerHTML=`<input type="text" placeholder="Description" value="${it.desc}" oninput="items[${i}].desc=this.value" style="font-size:13px;padding:6px 8px" />
+      <input type="number" min="1" value="${it.qty}" oninput="items[${i}].qty=parseFloat(this.value)||0;calcTotals()" style="font-size:13px;padding:6px 8px" />
+      <input type="number" min="0" step="0.01" value="${it.price}" oninput="items[${i}].price=parseFloat(this.value)||0;calcTotals()" style="font-size:13px;padding:6px 8px" />
+      <button class="del-btn" onclick="removeItem(${i})">×</button>`;
+    list.appendChild(row);
+  });
+  calcTotals();
+}
+
+function addItem(){items.push({desc:'',qty:1,price:0});renderItems();}
+function removeItem(i){if(items.length>1){items.splice(i,1);renderItems();}}
+
+function calcTotals(){
+  const sub=items.reduce((s,it)=>s+(it.qty*it.price),0);
+  const rate=parseFloat(document.getElementById('tax-rate').value)||0;
+  const tax=sub*rate/100;
+  const grand=sub+tax;
+  document.getElementById('sub-out').textContent=fmt(sub);
+  document.getElementById('tax-out').textContent=fmt(tax);
+  document.getElementById('grand-out').textContent=fmt(grand);
+}
+
+document.getElementById('tax-rate').addEventListener('input',calcTotals);
+
+document.querySelectorAll('#mode-pills .pill').forEach(p=>{
+  p.addEventListener('click',()=>{
+    document.querySelectorAll('#mode-pills .pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    selectedMode=p.dataset.mode;
+  });
+});
+
+function v(id){return(document.getElementById(id).value||'').trim();}
+
+function generateReceipt(){
+  const bizName=v('biz-name')||'Business Name';
+  const bizLoc=v('biz-loc')||'Location';
+  const date=v('date')||new Date().toISOString().split('T')[0];
+  const recNo=v('rec-no')||'REC-001';
+  const payer=v('payer')||'—';
+  const payee=v('payee')||'—';
+  const purpose=v('purpose')||'Payment';
+  const tagline=v('tagline')||'Thank you for your business!';
+  const notes=v('notes');
+  const rate=parseFloat(document.getElementById('tax-rate').value)||0;
+  const sub=items.reduce((s,it)=>s+(it.qty*it.price),0);
+  const tax=sub*rate/100;
+  const grand=sub+tax;
+  const sym=cur();
+
+  const formatDate=(d)=>{try{return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});}catch(e){return d;}};
+
+  const rowsHTML=items.map(it=>`<tr><td>${it.desc||'—'}</td><td style="text-align:center">${it.qty}</td><td style="text-align:right">${sym} ${Number(it.price).toFixed(2)}</td><td style="text-align:right">${sym} ${Number(it.qty*it.price).toFixed(2)}</td></tr>`).join('');
+
+  const modeIcons={Cash:'💵',UPI:'📲','Bank Transfer':'🏦','Credit Card':'💳',Cheque:'📋',Online:'🌐'};
+  const modeIcon=modeIcons[selectedMode]||'💰';
+
+  document.getElementById('receipt-out').innerHTML=`
+<div id="receipt-print" style="background:#fff;color:#1a1a1a;padding:2.5rem;font-family:'DM Sans',sans-serif;max-width:780px;margin:0 auto">
+  <div class="r-top">
+    <div>
+      <div class="r-biz-name">${bizName}</div>
+      <div class="r-biz-sub">${bizLoc}</div>
+    </div>
+    <div class="r-badge">
+      <div class="r-badge-label">Receipt</div>
+      <div class="r-receipt-no">${recNo}</div>
+    </div>
+  </div>
+
+  <hr class="r-divider" />
+
+  <div class="r-section">
+    <div class="r-info-grid">
+      <div class="r-info-item"><div class="lbl">Date</div><div class="val">${formatDate(date)}</div></div>
+      <div class="r-info-item"><div class="lbl">Mode of Payment</div><div class="val"><span class="r-mode-chip">${modeIcon} ${selectedMode}</span></div></div>
+      <div class="r-info-item" style="margin-top:8px"><div class="lbl">Payment From</div><div class="val">${payer}</div></div>
+      <div class="r-info-item" style="margin-top:8px"><div class="lbl">Received By / To</div><div class="val">${payee}</div></div>
+    </div>
+    <div style="margin-top:10px"><div class="r-info-item"><div class="lbl">Purpose</div><div class="val" style="font-size:14px;line-height:1.5">${purpose}</div></div></div>
+  </div>
+
+  <hr class="r-divider" />
+
+  <div class="r-section">
+    <div class="r-section-label">Items / Services</div>
+    <table class="r-table">
+      <thead><tr><th>Description</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>${rowsHTML}</tbody>
+    </table>
+    <div class="r-totals">
+      <div class="r-total-row"><span>Subtotal</span><span>${fmt(sub)}</span></div>
+      ${rate>0?`<div class="r-total-row"><span>Tax (${rate}%)</span><span>${fmt(tax)}</span></div>`:''}
+      <div class="r-grand"><span>Total Due</span><span>${fmt(grand)}</span></div>
+    </div>
+  </div>
+
+  ${notes?`<hr class="r-divider" /><div class="r-section"><div class="r-section-label">Notes</div><div style="font-size:12px;color:#666;line-height:1.6">${notes}</div></div>`:''}
+
+  <div class="r-footer"><div style="font-size:13px;color:#555;font-style:italic;margin-bottom:4px">${tagline}</div><div>Generated on ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div></div>
+</div>`;
+
+  const wrap=document.getElementById('receipt-wrap');
+  wrap.classList.add('show');
+  setTimeout(()=>wrap.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function downloadPDF(){
+  const el=document.getElementById('receipt-print');
+  if(!el){alert('Please generate the receipt first.');return;}
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff'}).then(canvas=>{
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const pw=pdf.internal.pageSize.getWidth();
+    const ph=pdf.internal.pageSize.getHeight();
+    const ratio=canvas.width/canvas.height;
+    let iw=pw-20,ih=iw/ratio;
+    if(ih>ph-20){ih=ph-20;iw=ih*ratio;}
+    const xOff=(pw-iw)/2,yOff=10;
+    pdf.addImage(canvas.toDataURL('image/png'),xOff,yOff,iw,ih);
+    const name=(document.getElementById('rec-no').value||'receipt').replace(/\s+/g,'-');
+    const purpose=(document.getElementById('purpose').value||'').split(' ').slice(0,3).join('-');
+    pdf.save(`${name}-${purpose}.pdf`);
+  });
+}
+
+function generateUniqueID() {
+  const now = new Date();
+  const date = now.toISOString().split('T')[0].replace(/-/g, '');
+  const time = now.toTimeString().split(' ')[0].replace(/:/g, '');
+  return `REC-${date}-${time}`;
+}
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('date').value=today;
+document.getElementById('rec-no').value=generateUniqueID();
+document.getElementById('biz-name').value='Raja Matha Devi Towers Committee';
+document.getElementById('biz-loc').value='Trunk Road, Ongole, Andhra Pradesh';
+renderItems();
+</script>
+</body>
+</html>
+
