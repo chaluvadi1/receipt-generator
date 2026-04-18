@@ -309,7 +309,12 @@ function generateReceipt(){
 function downloadPDF(){
   const el=document.getElementById('receipt-print');
   if(!el){alert('Please generate the receipt first.');return;}
+
+  const originalStyle = el.style.cssText;
+  el.style.width = '800px'; // Force fixed width for consistent layout
+
   html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff'}).then(canvas=>{
+    el.style.cssText = originalStyle; // Restore original styles
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
     const pw=pdf.internal.pageSize.getWidth();
@@ -320,8 +325,10 @@ function downloadPDF(){
     const xOff=(pw-iw)/2,yOff=10;
     pdf.addImage(canvas.toDataURL('image/png'),xOff,yOff,iw,ih);
     const name=(document.getElementById('rec-no').value||'receipt').replace(/\s+/g,'-');
-    const purpose=(document.getElementById('purpose').value||'').split(' ').slice(0,3).join('-');
-    pdf.save(`${name}-${purpose}.pdf`);
+    pdf.save(`${name}.pdf`);
+  }).catch(err => {
+    el.style.cssText = originalStyle;
+    console.error(err);
   });
 }
 
